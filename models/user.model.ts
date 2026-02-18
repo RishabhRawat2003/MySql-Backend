@@ -1,7 +1,6 @@
 import { DataTypes, Model } from "sequelize";
 import type { Optional } from "sequelize";
 import { sequelize } from "../config/db.ts";
-import bcrypt from "bcryptjs";
 
 interface UserAttributes {
   id: number;

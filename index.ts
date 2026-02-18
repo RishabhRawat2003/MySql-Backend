@@ -10,7 +10,7 @@ import userRoutes from './routes/user.routes.ts';
 const app = express();
 app.use(cors(
   {
-    origin: 'http://localhost:3000',
+    origin: '*',
     credentials: true
   }
 ));
@@ -24,7 +24,7 @@ app.use("/api/v1/users", userRoutes);
 
 (async () => {
   await connectDB();
-  await sequelize.sync({ alter: true }); // auto create tables // remove when in prod and use migrations
+  await sequelize.sync(); // auto create tables // remove when in prod and use migrations
   console.log("✅ Models Synced");
 })();
 

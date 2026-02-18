@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import User from "../models/user.model.ts";
-import { generateToken } from "../utils/helper.ts";
+import { generateToken, uploadOnCloudinary } from "../utils/helper.ts";
 import bcrypt from "bcryptjs";
 
 export const signupUser = async (req: Request, res: Response) => {
@@ -52,6 +52,7 @@ export const signupUser = async (req: Request, res: Response) => {
                     },
                     token
                 },
+                message: "User Created Successfully",
             });
     } catch (error: any) {
         return res.status(500).json({
@@ -111,7 +112,8 @@ export const signinUser = async (req: Request, res: Response) => {
                         email: ifExists.dataValues.email
                     },
                     token
-                }
+                },
+                message: "Signed In Successfully"
             })
 
     } catch (error: any) {
@@ -122,92 +124,108 @@ export const signinUser = async (req: Request, res: Response) => {
     }
 }
 
-// export const getAllUsers = async (req: Request, res: Response) => {
-//     try {
-//         const users = await User.findAll();
-//         return res.status(200).json({
-//             success: true,
-//             data: users,
-//         });
-//     } catch (error: any) {
-//         return res.status(500).json({
-//             success: false,
-//             message: error.message,
-//         });
-//     }
-// };
 
-// export const getUserById = async (req: Request, res: Response) => {
-//     try {
-//         const user = await User.findByPk(req.params.id);
+export const getAllUsers = async (req: Request, res: Response) => {
+    try {
+        const users = await User.findAll({
+            attributes: ["id", "name", "email", "image", "createdAt", "updatedAt"]
+        })
 
-//         if (!user) {
-//             return res.status(404).json({
-//                 success: false,
-//                 message: "User not found",
-//             });
-//         }
+        return res.status(200).json({
+            success: true,
+            data: users || [],
+            message: "Users Fetched Successfully"
+        })
 
-//         return res.status(200).json({
-//             success: true,
-//             data: user,
-//         });
-//     } catch (error: any) {
-//         return res.status(500).json({
-//             success: false,
-//             message: error.message,
-//         });
-//     }
-// };
+    } catch (error: any) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        })
+    }
+}
 
-// export const updateUser = async (req: Request, res: Response) => {
-//     try {
-//         const [updated] = await User.update(req.body, {
-//             where: { id: req.params.id },
-//         });
 
-//         if (!updated) {
-//             return res.status(404).json({
-//                 success: false,
-//                 message: "User not found",
-//             });
-//         }
+export const getSingleUser = async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params
 
-//         const user = await User.findByPk(req.params.id);
+        if (!id) {
+            return res.status(400).json({
+                success: false,
+                message: "Id is Required"
+            })
+        }
 
-//         return res.status(200).json({
-//             success: true,
-//             data: user,
-//         });
-//     } catch (error: any) {
-//         return res.status(500).json({
-//             success: false,
-//             message: error.message,
-//         });
-//     }
-// };
+        const user = await User.findOne({
+            where: { id },
+            attributes: ["id", "name", "email", "image", "createdAt", "updatedAt"]
+        })
 
-// export const deleteUser = async (req: Request, res: Response) => {
-//     try {
-//         const deleted = await User.destroy({
-//             where: { id: req.params.id },
-//         });
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User Not Found"
+            })
+        }
 
-//         if (!deleted) {
-//             return res.status(404).json({
-//                 success: false,
-//                 message: "User not found",
-//             });
-//         }
+        return res.status(200).json({
+            success: true,
+            data: user,
+            message: "User Fetched Successfully"
+        })
 
-//         return res.status(200).json({
-//             success: true,
-//             message: "User deleted successfully",
-//         });
-//     } catch (error: any) {
-//         return res.status(500).json({
-//             success: false,
-//             message: error.message,
-//         });
-//     }
-// };
+    } catch (error: any) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        })
+    }
+}
+
+export const updateUser = async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params
+        const { name, email } = req.body
+        const file = req.file
+
+        if (!id) {
+            return res.status(400).json({
+                success: false,
+                message: "Id is Required"
+            })
+        }
+
+        let imageUrl = null
+
+        if (file) {
+            const url: any = await uploadOnCloudinary(file.buffer)
+            imageUrl = url?.secure_url
+        }
+
+        await User.update({
+            name,
+            email,
+            image: imageUrl
+        }, {
+            where: { id }
+        })
+
+        const updatedUser = await User.findOne({
+            where: { id },
+            attributes: ["id", "name", "email", "image", "createdAt", "updatedAt"]
+        })
+
+        return res.status(200).json({
+            success: true,
+            data: updatedUser,
+            message: "User Updated Successfully"
+        })
+
+    } catch (error: any) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        })
+    }
+}
