@@ -6,6 +6,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser'
 
 import userRoutes from './routes/user.routes.ts';
+import productRoutes from './routes/product.routes.ts'
 
 const app = express();
 app.use(cors(
@@ -15,12 +16,15 @@ app.use(cors(
   }
 ));
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(compression());
 app.use(morgan('dev'));
 app.use(cookieParser());
 
 
 app.use("/api/v1/users", userRoutes);
+app.use("/api/v1/products", productRoutes);
+
 
 (async () => {
   await connectDB();
