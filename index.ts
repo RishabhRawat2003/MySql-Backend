@@ -4,9 +4,11 @@ import compression from 'compression';
 import morgan from 'morgan';
 import cors from 'cors';
 import cookieParser from 'cookie-parser'
+import "./models/index.ts"
 
 import userRoutes from './routes/user.routes.ts';
 import productRoutes from './routes/product.routes.ts'
+import orderRoutes from './routes/order.routes.ts'
 
 const app = express();
 app.use(cors(
@@ -24,6 +26,7 @@ app.use(cookieParser());
 
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/products", productRoutes);
+app.use("/api/v1/orders", orderRoutes);
 
 
 (async () => {
