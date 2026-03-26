@@ -201,7 +201,7 @@ export const updateOrderStatus = async (req: Request, res: Response) => {
             })
         }
 
-        const updateOrder = await Order.update(
+        await Order.update(
             {
                 status
             },
